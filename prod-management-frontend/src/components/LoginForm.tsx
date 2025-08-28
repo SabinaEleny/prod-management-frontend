@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { AxiosError } from 'axios';
-import { login } from '../authentification/authService';
+import {login, type User} from '../authentification/authService';
 
 type LoginFormProps = {
-    onLoginSuccess: () => void;
+    onLoginSuccess: (user: User) => void;
     onSwitchToSignup: () => void;
 };
 
@@ -16,12 +16,14 @@ const LoginForm: React.FC<LoginFormProps> = ({ onLoginSuccess, onSwitchToSignup 
         e.preventDefault();
         setError(null);
         try {
-            await login(email, password);
-            onLoginSuccess();
+            const response = await login(email, password);
+            onLoginSuccess(response.user);
         } catch (err) {
             if (err instanceof AxiosError && err.response?.data?.message) {
                 setError(err.response.data.message);
-            } else { setError('Login failed. Please try again.'); }
+            } else {
+                setError('Login failed. Please try again.');
+            }
         }
     };
 
