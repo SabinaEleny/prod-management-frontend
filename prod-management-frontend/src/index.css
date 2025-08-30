@@ -2,25 +2,26 @@
 
 @layer base {
     :root {
-        --background: 0 0% 97.6471%;
-        --foreground: 0 0% 20%;
-        --card: 0 0% 100%;
-        --card-foreground: 0 0% 20%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 20%;
-        --primary: 246.9065 74.3316% 63.3333%;
-        --primary-foreground: 0 0% 100%;
-        --secondary: 210.3704 75.7009% 79.0196%;
-        --secondary-foreground: 0 0% 20%;
-        --muted: 45.0000 15.6250% 74.9020%;
-        --muted-foreground: 0 0% 43.1373%;
-        --accent: 72.0000 17.9283% 49.2157%;
-        --accent-foreground: 0 0% 100%;
-        --destructive: 0 84.2365% 60.1961%;
-        --destructive-foreground: 0 0% 100%;
-        --border: 0 0% 83.1373%;
-        --input: 0 0% 83.1373%;
-        --ring: 246.9065 74.3316% 63.3333%;
-        --radius: 0.5rem;
+        --background: #1f232e;
+        --foreground: #e5e5e5;
+        --card: #3b4659;
+        --card-foreground: #e5e5e5;
+        --popover: #2f3436;
+        --popover-foreground: #e5e5e5;
+        --primary: #6c5ce7;
+        --primary-foreground: #ffffff;
+        --secondary: #4b0082;
+        --secondary-foreground: #e5e5e5;
+        --muted: #676d91;
+        --muted-foreground: #a3a3a3;
+        --accent: #6495ed;
+        --accent-foreground: #e5e5e5;
+        --destructive: #ef4444;
+        --destructive-foreground: #ffffff;
+        --border: #576171;
+        --input: #444444;
+        --ring: #6c5ce7;
+        --background-dark: #272d3c;
     }
+
 }
