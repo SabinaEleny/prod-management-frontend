@@ -8,7 +8,14 @@ export interface CartItem {
 
 export interface CartContextType {
   cartItems: CartItem[];
+  isCartOpen: boolean;
   addToCart: (product: Product, quantity: number) => void;
+  removeFromCart: (productId: string) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
+  openCart: () => void;
+  closeCart: () => void;
+  cartTotal: number;
+  clearCart: () => void;
 }
 
 export const CartContext = createContext<CartContextType | undefined>(undefined);

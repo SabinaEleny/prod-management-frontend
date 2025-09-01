@@ -1,15 +1,34 @@
 import { useState } from 'react';
-import type { Product } from '../services/productService';
+import { deleteProduct, type Product } from '../services/productService';
 import { useCart } from '../hooks/useCart';
+import { useAuth } from '../hooks/useAuth';
+import { Edit, Trash2 } from 'lucide-react';
 
 type ProductCardProps = {
   product: Product;
+  onEdit: () => void;
+  onProductsChange: () => void;
 };
 
-const ProductCard = ({ product }: ProductCardProps) => {
+const ProductCard = ({ product, onEdit, onProductsChange }: ProductCardProps) => {
+  const { user } = useAuth();
   const [isExpanded, setIsExpanded] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const { addToCart } = useCart();
+
+  const isAdmin = user?.role === 'admin';
+
+  const handleDelete = async () => {
+    if (window.confirm(`Are you sure you want to delete ${product.name}?`)) {
+      try {
+        await deleteProduct(product._id);
+        onProductsChange();
+      } catch (deleteError) {
+        console.error("Failed to delete product:", deleteError);
+        alert("Error deleting product.");
+      }
+    }
+  };
 
   const handleAddToCart = () => {
     if (quantity > 0 && quantity <= product.stock) {
@@ -19,7 +38,17 @@ const ProductCard = ({ product }: ProductCardProps) => {
   };
 
   return (
-    <div className="bg-[var(--card)] text-[var(--card-foreground)] rounded-lg shadow-lg overflow-hidden flex flex-col border border-[var(--border)] transition-shadow hover:shadow-xl">
+    <div className="relative bg-[var(--card)] text-[var(--card-foreground)] rounded-lg shadow-md overflow-hidden flex flex-col border border-[var(--border)]">
+      {isAdmin && (
+        <div className="absolute top-2 right-2 flex gap-2 z-10">
+          <button onClick={onEdit} className="p-1.5 bg-[var(--background)] rounded-full hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition-colors">
+            <Edit size={16} />
+          </button>
+          <button onClick={handleDelete} className="p-1.5 bg-[var(--background)] rounded-full hover:bg-[var(--destructive)] hover:text-[var(--destructive-foreground)] transition-colors">
+            <Trash2 size={16} />
+          </button>
+        </div>
+      )}
       <div className="p-4 flex-grow">
         <h3 className="text-lg font-bold truncate">{product.name}</h3>
         <p className="text-xl font-semibold text-[var(--primary)] mt-1">${product.price.toFixed(2)}</p>

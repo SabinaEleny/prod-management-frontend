@@ -35,40 +35,40 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSignupSuccess, onSwitchToLogi
     };
 
     return (
-        <div className="w-full max-w-sm p-8 space-y-6 bg-[hsl(var(--card))] rounded-xl shadow-md">
-            <div className="text-center">
+        <div className="w-full max-w-sm p-8 space-y-6 bg-[var(--background)] text-[var(--card-foreground)] rounded-2xl shadow-xl border border-transparent">
+            <div className="text-center space-y-2">
                 <h1 className="text-3xl font-bold">Create an Account</h1>
-                <p className="text-[hsl(var(--muted-foreground))]">Enter your details to get started.</p>
+                <p className="text-[var(--muted-foreground)]">Enter your details to get started.</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-1">
                     <label htmlFor="firstName" className="text-sm font-medium">First Name</label>
-                    <input name="firstName" type="text" value={formData.firstName} onChange={handleChange} required className="w-full px-3 py-2 bg-transparent border rounded-md border-[hsl(var(--border))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]"/>
+                    <input name="firstName" type="text" value={formData.firstName} onChange={handleChange} required className="w-full px-4 py-2 bg-transparent border rounded-md border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"/>
                 </div>
                 <div className="space-y-1">
                     <label htmlFor="lastName" className="text-sm font-medium">Last Name</label>
-                    <input name="lastName" type="text" value={formData.lastName} onChange={handleChange} required className="w-full px-3 py-2 bg-transparent border rounded-md border-[hsl(var(--border))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]"/>
+                    <input name="lastName" type="text" value={formData.lastName} onChange={handleChange} required className="w-full px-4 py-2 bg-transparent border rounded-md border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"/>
                 </div>
                 <div className="space-y-1">
                     <label htmlFor="email" className="text-sm font-medium">Email</label>
-                    <input name="email" type="email" value={formData.email} onChange={handleChange} required className="w-full px-3 py-2 bg-transparent border rounded-md border-[hsl(var(--border))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]"/>
+                    <input name="email" type="email" value={formData.email} onChange={handleChange} required className="w-full px-4 py-2 bg-transparent border rounded-md border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"/>
                 </div>
                 <div className="space-y-1">
                     <label htmlFor="password" className="text-sm font-medium">Password</label>
-                    <input name="password" type="password" value={formData.password} onChange={handleChange} required className="w-full px-3 py-2 bg-transparent border rounded-md border-[hsl(var(--border))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]"/>
+                    <input name="password" type="password" value={formData.password} onChange={handleChange} required className="w-full px-4 py-2 bg-transparent border rounded-md border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"/>
                 </div>
 
-                {error && <p className="text-sm text-[hsl(var(--destructive))]">{error}</p>}
+                {error && <p className="text-sm text-center text-[var(--destructive)] pt-2">{error}</p>}
 
-                <button type="submit" className="w-full py-2 font-semibold rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 transition-opacity">
+                <button type="submit" className="w-full py-2.5 font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity">
                     Sign Up
                 </button>
             </form>
 
-            <p className="text-sm text-center text-[hsl(var(--muted-foreground))]">
+            <p className="text-sm text-center text-[var(--muted-foreground)]">
                 Already have an account?{' '}
-                <button type="button" onClick={onSwitchToLogin} className="font-semibold text-[hsl(var(--primary))] hover:underline">
+                <button type="button" onClick={onSwitchToLogin} className="font-semibold text-[var(--primary)] hover:underline">
                     Sign In
                 </button>
             </p>

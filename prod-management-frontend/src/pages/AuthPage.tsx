@@ -11,7 +11,7 @@ function AuthPage({ onAuthSuccess }: AuthPageProps) {
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
 
   return (
-    <main className="flex items-center justify-center min-h-screen bg-[var(--background)] text-[var(--foreground)] p-4">
+    <main className="flex items-center justify-center min-h-screen bg-[var(--card)] text-[var(--foreground)] p-4">
       {authMode === 'login' ? (
         <LoginForm
           onLoginSuccess={onAuthSuccess}
