@@ -1,31 +1,18 @@
-import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { fetchUserOrders, type Order } from '../services/orderService';
-import { Package, Calendar } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { fetchUserOrders } from '../services/orderService';
+import { Package, Calendar, User as UserIcon } from 'lucide-react';
 
 const ProfilePage = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const loadOrders = async () => {
-      try {
-        const userOrders = await fetchUserOrders();
-        setOrders(userOrders);
-      } catch (error) {
-        console.error(error);
-        console.error("Could not load orders");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    if (user) {
-      loadOrders();
-    }
-  }, [user]);
+  const { data: orders = [], isLoading, isError } = useQuery({
+    queryKey: ['orders'],
+    queryFn: fetchUserOrders,
+    enabled: !!user,
+  });
 
   const handleLogout = async () => {
     if (window.confirm('Are you sure you want to log out?')) {
@@ -38,6 +25,7 @@ const ProfilePage = () => {
     return <div>Loading...</div>;
   }
 
+  const isAdmin = user.role === 'admin';
   const initials = `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
 
   return (
@@ -80,34 +68,48 @@ const ProfilePage = () => {
       </div>
 
       <div className="lg:col-span-2">
-        <h2 className="text-3xl font-bold mb-6">My Orders</h2>
+        <h2 className="text-3xl font-bold mb-6">
+          {isAdmin ? 'All User Orders' : 'My Orders'}
+        </h2>
         <div className="space-y-4">
           {isLoading ? (
             <p>Loading orders...</p>
+          ) : isError ? (
+            <p className="text-[var(--destructive)]">Could not load orders.</p>
           ) : orders.length > 0 ? (
             orders.map(order => (
               <div key={order._id} className="bg-[var(--card)] p-4 rounded-lg shadow-md border border-[var(--border)]">
                 <div className="flex justify-between items-center border-b border-[var(--border)] pb-2 mb-2">
-                  <div className="flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
-                    <Calendar size={16}/>
-                    <span>{new Date(order.createdAt).toLocaleDateString()}</span>
+                  <div className="flex items-center gap-4 text-sm text-[var(--muted-foreground)]">
+                    <div className="flex items-center gap-2">
+                      <Calendar size={16}/>
+                      <span>{new Date(order.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    {isAdmin && typeof order.user === 'object' && (
+                      <div className="flex items-center gap-2 border-l border-[var(--border)] pl-4">
+                        <UserIcon size={16} />
+                        <span>{order.user.firstName} {order.user.lastName}</span>
+                      </div>
+                    )}
                   </div>
                   <p className="font-bold text-lg">${order.totalAmount.toFixed(2)}</p>
                 </div>
                 <div className="space-y-2">
                   {order.productsPurchased.map(item => (
-                    <div key={item._id} className="flex items-center gap-2 text-sm">
-                      <Package size={16} className="text-[var(--primary)]"/>
-                      <span>
-                                                {item.quantity} x {item.product && typeof item.product === 'object' ? item.product.name : '[Deleted Product]'}
-                                            </span>
-                    </div>
+                    item.product && typeof item.product === 'object' && (
+                      <div key={item._id} className="flex items-center gap-2 text-sm">
+                        <Package size={16} className="text-[var(--primary)]"/>
+                        <span>
+                          {item.quantity} x {item.product.name}
+                        </span>
+                      </div>
+                    )
                   ))}
                 </div>
               </div>
             ))
           ) : (
-            <p>You haven't placed any orders yet.</p>
+            <p>No orders found.</p>
           )}
         </div>
       </div>

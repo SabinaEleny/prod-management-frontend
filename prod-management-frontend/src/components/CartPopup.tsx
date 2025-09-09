@@ -21,7 +21,7 @@ const CartPopup = () => {
             {cartItems.length > 3 && <p className="text-center text-sm text-[var(--muted-foreground)]">... și altele</p>}
           </div>
         ) : (
-          <p className="text-center py-4">Coșul este gol.</p>
+          <p className="text-center py-4">The cart is empty.</p>
         )}
       </div>
       {cartItems.length > 0 && (

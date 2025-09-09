@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchProducts, createProduct, updateProduct, type Product } from '../services/productService';
 import ProductCard from '../components/ProductCard';
 import { useAuth } from '../hooks/useAuth';
@@ -9,9 +10,8 @@ type SortOption = 'asc' | 'desc' | '';
 
 const HomePage = () => {
   const { user } = useAuth();
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [productToEdit, setProductToEdit] = useState<Product | null>(null);
   const isAdmin = user?.role === 'admin';
@@ -20,24 +20,29 @@ const HomePage = () => {
   const [category, setCategory] = useState('');
   const [sortByPrice, setSortByPrice] = useState<SortOption>('');
 
-  const ITEMS_PER_PAGE = 8;
+  const { data: productsResponse, isLoading, isError } = useQuery({
+    queryKey: ['products'],
+    queryFn: fetchProducts,
+  });
 
-  const loadAllProducts = async () => {
-    try {
-      const response = await fetchProducts();
-      setAllProducts(response.products);
-    } catch (err) {
-      setError('Could not load products.');
-      console.error('Failed to load products:', err);
-    } finally {
-      setIsLoading(false);
-    }
+  const allProducts = productsResponse?.products || [];
+
+  const createOrUpdateMutation = useMutation({
+    mutationFn: (productData: Omit<Product, '_id'> | Product) => {
+      if ('_id' in productData) {
+        return updateProduct(productData._id, productData);
+      }
+      return createProduct(productData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+    },
+  });
+
+  const handleSaveProduct = (productData: Omit<Product, '_id'> | Product) => {
+    createOrUpdateMutation.mutate(productData);
+    handleCloseModal();
   };
-
-  useEffect(() => {
-    setIsLoading(true);
-    loadAllProducts();
-  }, []);
 
   const handleOpenModalForEdit = (product: Product) => {
     setProductToEdit(product);
@@ -54,21 +59,6 @@ const HomePage = () => {
     setProductToEdit(null);
   };
 
-  const handleSaveProduct = async (productData: Omit<Product, '_id'> | Product) => {
-    try {
-      if ('_id' in productData) {
-        await updateProduct(productData._id, productData);
-      } else {
-        await createProduct(productData);
-      }
-      await loadAllProducts();
-      handleCloseModal();
-    } catch (saveError) {
-      console.error("Failed to save product:", saveError);
-      alert("Error saving product. Please check console.");
-    }
-  };
-
   const categories = useMemo(() => {
     const unique = new Set(allProducts.map(p => p.category));
     return Array.from(unique);
@@ -82,13 +72,8 @@ const HomePage = () => {
     return p;
   }, [allProducts, category, sortByPrice]);
 
+  const ITEMS_PER_PAGE = 8;
   const totalPages = Math.max(1, Math.ceil(filteredAndSorted.length / ITEMS_PER_PAGE));
-
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
-    }
-  }, [totalPages, currentPage]);
 
   const paginated = useMemo(() => {
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -99,14 +84,14 @@ const HomePage = () => {
   const goPrev = () => setCurrentPage(p => Math.max(p - 1, 1));
 
   if (isLoading) return <div className="text-center p-10">Loading products...</div>;
-  if (error) return <div className="text-center p-10 text-[var(--destructive)]">{error}</div>;
+  if (isError) return <div className="text-center p-10 text-[var(--destructive)]">Could not load products.</div>;
 
   return (
     <>
       <div className="flex flex-col">
         <main className="px-6 py-2 flex-grow-0">
           <div className="flex items-center gap-4 flex-wrap mb-6">
-            <h1 className="text-3xl font-bold text-[var(--foreground)] mr-auto">Our Products</h1>
+            <h1 className="text-3xl font-bold text-[var(--foreground)]">Our Products</h1>
             <select
               value={category}
               onChange={(e) => { setCategory(e.target.value); setCurrentPage(1); }}
@@ -136,7 +121,7 @@ const HomePage = () => {
             {paginated.length > 0 ? (
               paginated.map(p => (
                 <div key={p._id} className="w-[320px]">
-                  <ProductCard product={p} onEdit={() => handleOpenModalForEdit(p)} onProductsChange={loadAllProducts} />
+                  <ProductCard product={p} onEdit={() => handleOpenModalForEdit(p)} />
                 </div>
               ))
             ) : (
@@ -145,7 +130,7 @@ const HomePage = () => {
           </div>
         </main>
 
-        <footer className="mt-auto flex justify-center items-center gap-4 py-6">
+        <footer className="mt-auto ml-140 flex items-center gap-4 py-6">
           <button
             onClick={goPrev}
             disabled={currentPage === 1}

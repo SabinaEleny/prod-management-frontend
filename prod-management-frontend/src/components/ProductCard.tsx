@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { deleteProduct, type Product } from '../services/productService';
 import { useCart } from '../hooks/useCart';
 import { useAuth } from '../hooks/useAuth';
@@ -7,26 +8,26 @@ import { Edit, Trash2 } from 'lucide-react';
 type ProductCardProps = {
   product: Product;
   onEdit: () => void;
-  onProductsChange: () => void;
 };
 
-const ProductCard = ({ product, onEdit, onProductsChange }: ProductCardProps) => {
+const ProductCard = ({ product, onEdit }: ProductCardProps) => {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [isExpanded, setIsExpanded] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const { addToCart } = useCart();
-
   const isAdmin = user?.role === 'admin';
 
-  const handleDelete = async () => {
+  const deleteMutation = useMutation({
+    mutationFn: deleteProduct,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+    },
+  });
+
+  const handleDelete = () => {
     if (window.confirm(`Are you sure you want to delete ${product.name}?`)) {
-      try {
-        await deleteProduct(product._id);
-        onProductsChange();
-      } catch (deleteError) {
-        console.error("Failed to delete product:", deleteError);
-        alert("Error deleting product.");
-      }
+      deleteMutation.mutate(product._id);
     }
   };
 

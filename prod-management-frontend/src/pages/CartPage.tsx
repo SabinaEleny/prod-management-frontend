@@ -1,27 +1,28 @@
-import { useState } from 'react';
 import { useCart } from '../hooks/useCart';
 import { Link, useNavigate } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
+import { useMutation } from '@tanstack/react-query';
 import { createOrder } from '../services/orderService';
 
 const CartPage = () => {
   const { cartItems, removeFromCart, updateQuantity, cartTotal, clearCart } = useCart();
   const navigate = useNavigate();
-  const [isProcessing, setIsProcessing] = useState(false);
 
-  const handleCheckout = async () => {
-    setIsProcessing(true);
-    try {
-      await createOrder(cartItems);
+  const checkoutMutation = useMutation({
+    mutationFn: createOrder,
+    onSuccess: () => {
       alert('Order placed successfully!');
       clearCart();
       navigate('/');
-    } catch (error) {
+    },
+    onError: (error) => {
       console.error("Checkout failed:", error);
       alert('There was an error placing your order. Please try again.');
-    } finally {
-      setIsProcessing(false);
-    }
+    },
+  });
+
+  const handleCheckout = () => {
+    checkoutMutation.mutate(cartItems);
   };
 
   if (cartItems.length === 0) {
@@ -95,10 +96,10 @@ const CartPage = () => {
           </div>
           <button
             onClick={handleCheckout}
-            disabled={isProcessing}
+            disabled={checkoutMutation.isPending}
             className="w-full mt-4 py-3 font-semibold rounded-md transition-colors bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-50"
           >
-            {isProcessing ? 'Processing...' : 'Proceed to Checkout'}
+            {checkoutMutation.isPending ? 'Processing...' : 'Proceed to Checkout'}
           </button>
         </div>
       </div>
